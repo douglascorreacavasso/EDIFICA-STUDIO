@@ -1,0 +1,39 @@
+{
+  "id": "P14",
+  "projeto": "EDIFICA-STUDIO",
+  "estado": "candidato; não instalado",
+  "origem": "Inventário R3 v6, 31/12/2026",
+  "sha256_origem": "d0693522db7e926293ea1e0c658ec02b8400ee28fcf970af270e39ef4f996805",
+  "arquivos_originais": [
+    {
+      "path": "edifica_core.py",
+      "sha256": "81d9390991cdb3b3ba8f69dd7ac98b1eb3c3318d275d3d89deee48eb4507784d"
+    },
+    {
+      "path": "edifica_studio.py",
+      "sha256": "0860456c9bd18ce6b9b9e07869112eaabf770ace40542dd958555eebfc33dfff"
+    },
+    {
+      "path": "exemplo-planta.json",
+      "sha256": "5e26b141ec838c7cbb49727dd90b774515f34457b1c4abb6321cb0934bd163a3"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "70d98229e59bcb555c9d9631fa7abbe157b4cf5ae8ff79e3792c1b0fb3805cd1"
+    },
+    {
+      "path": "test_edifica.py",
+      "sha256": "1951856803dd089fd87c3ec1d99970e0bd981f64703278975f9238c75a159331"
+    },
+    {
+      "path": "edifica_bundle.py",
+      "sha256": "4cd2ed521b137125fa10610cec27f34ea74e08af28d8712ba98424b2820e72c9"
+    },
+    {
+      "path": "test_edifica_r1.py",
+      "sha256": "8448c58d2d3547d81f1b77b49d052c84caefd62134c4f43a224c598e984dd73f"
+    }
+  ],
+  "excluidos_total": 25,
+  "limites": []
+}
