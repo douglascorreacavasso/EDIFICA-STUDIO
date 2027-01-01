@@ -137,7 +137,7 @@ class Studio(QWidget):
         except Exception as e:QMessageBox.warning(self,"Geometria incompatível",str(e))
     def refresh(self):
         self.levels.blockSignals(True);self.levels.clear();self.levels.addItems([l["id"] for l in self.plan["levels"]]);self.levels.setCurrentText(self.level if self.level in [l["id"] for l in self.plan["levels"]] else self.plan["levels"][0]["id"]);self.level=self.levels.currentText();self.levels.blockSignals(False)
-        sc=M.build_scene(self.plan);q=M.quantities(self.plan);self.proof.setText(f"{self.plan['title']}\nRevisão {self.plan['revision']}\n\nUnidade: mm\nParedes: {len(self.plan['walls'])}\nAberturas: {q['openings']}\nNíveis: {len(self.plan['levels'])}\nComodos: {len(self.plan['rooms'])} (declarados)\nObjetos: {q['objects']}\nAlertas: {len(sc['unresolved'])}\nRoundtrip: {'OK' if M.roundtrip(self.plan)['identical'] else 'falhou'}\n\nSEM CERTIFICAÇÃO\nEscala gráfica; exportação geométrica visual.");self.canvas.update()
+        sc=M.build_scene(self.plan);q=M.quantities(self.plan);self.proof.setText(f"{self.plan['title']}\nRevisão {self.plan['revision']}\n\nUnidade: mm\nParedes: {len(self.plan['walls'])}\nAberturas: {q['openings']}\nNíveis: {len(self.plan['levels'])}\nComodos: {len(self.plan['rooms'])} (declarados)\nÁrea declarada, união por níveis: {q['declared_room_area']['sum_level_union_m2']:.2f} m²\nSobrecontagem: {q['declared_room_area']['duplicate_counted_m2']:.2f} m²\nObjetos: {q['objects']}\nAlertas: {len(sc['unresolved'])}\nRoundtrip: {'OK' if M.roundtrip(self.plan)['identical'] else 'falhou'}\n\nSEM CERTIFICAÇÃO\nEscala gráfica; exportação geométrica visual.");self.canvas.update()
     def level_changed(self,l):
         if l:self.level=l;self.refresh()
     def uid(self,prefix):

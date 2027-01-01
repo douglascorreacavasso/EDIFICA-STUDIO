@@ -134,9 +134,37 @@ def build_scene(plan):
             if min(levels[a["level"]]["z"]+a["h"],levels[b["level"]]["z"]+b["h"])-max(levels[a["level"]]["z"],levels[b["level"]]["z"])>1e-7 and all(min(a["at"][k]+a[("w","d")[k]],b["at"][k]+b[("w","d")[k]])>max(a["at"][k],b["at"][k]) for k in range(2)):unknown.append({"ref":a["id"]+"/"+b["id"],"reason":"sobreposição visual de volumes de mobiliário"})
     unknown+=footprint_checks(p,walls_only,mesh[len(walls_only):])
     return {"room_refs":copy.deepcopy(p["rooms"]),"schema":"edifica.scene/1","units":"mm","mesh_refs":mesh,"dimensions":[{"ref":w["id"],"mm":length(w)} for w in p["walls"]],"unresolved":unknown,"scope":"visual only; not construction/structural"}
+def room_area_summary(plan):
+    """Exact rectangle union of declared references, never inferred usable/legal area."""
+    from fractions import Fraction
+    p=validate(plan)
+    rows=[]
+    def rect(room):return tuple(Fraction(str(v)) for v in (*room["a"],*room["b"]))
+    def union(rects):
+        xs=sorted({v for r in rects for v in (r[0],r[2])})
+        total=Fraction(0)
+        for a,b in zip(xs,xs[1:]):
+            ys=sorted((r[1],r[3]) for r in rects if r[0]<=a and b<=r[2])
+            if not ys:continue
+            start,end=ys[0];covered=Fraction(0)
+            for c,d in ys[1:]:
+                if c<=end:end=max(end,d)
+                else:covered+=end-start;start,end=c,d
+            total+=(b-a)*(covered+end-start)
+        return total
+    f=lambda x:round(float(x/1000000),6)
+    totals=[Fraction(0),Fraction(0)]
+    for level in p["levels"]:
+        rooms=[r for r in p["rooms"] if r["level"]==level["id"]]
+        rects=[rect(r) for r in rooms]
+        individual=[(r[2]-r[0])*(r[3]-r[1]) for r in rects]
+        summed=sum(individual,Fraction(0));covered=union(rects)
+        totals[0]+=summed;totals[1]+=covered
+        rows.append({"level":level["id"],"room_count":len(rooms),"summed_m2":f(summed),"union_m2":f(covered),"duplicate_counted_m2":f(summed-covered),"overlap_detected":summed>covered,"rooms":[{"id":r["id"],"name":r["name"],"area_m2":f(a)} for r,a in zip(rooms,individual)]})
+    return {"schema":"edifica.declared-room-area/1","levels":rows,"sum_declared_m2":f(totals[0]),"sum_level_union_m2":f(totals[1]),"duplicate_counted_m2":f(totals[0]-totals[1]),"provenance":"user_declared_visual","inferred_room_boundaries":False,"scope":"Referências retangulares por nível; união evita contar sobreposições duas vezes; não área útil, construída, legal ou medição física."}
 def quantities(plan):
     p=validate(plan)
-    return {"wall_centerline_m":round(sum(length(w) for w in p["walls"])/1000,6),"wall_visual_face_m2":round((sum(length(w)*w["height"] for w in p["walls"])-sum(o["width"]*o["height"] for o in p["openings"]))/1e6,6),"openings":len(p["openings"]),"objects":len(p["object_refs"]),"warning":"Geometria visual; paredes sobrepostas, encontros, perdas e espessuras úteis não descontados. Não é orçamento ou quantitativo executivo."}
+    return {"wall_centerline_m":round(sum(length(w) for w in p["walls"])/1000,6),"wall_visual_face_m2":round((sum(length(w)*w["height"] for w in p["walls"])-sum(o["width"]*o["height"] for o in p["openings"]))/1e6,6),"openings":len(p["openings"]),"objects":len(p["object_refs"]),"declared_room_area":room_area_summary(p),"warning":"Geometria visual; paredes sobrepostas, encontros, perdas e espessuras úteis não descontados. Não é orçamento ou quantitativo executivo."}
 def dumps(plan):return json.dumps(validate(plan),ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)
 def _unique_pairs(pairs):
     d={}
