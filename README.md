@@ -29,3 +29,16 @@ Arquivo ZIP candidato original verificado por SHA256; seleção não destrutiva 
 ## Publicação e dependências
 
 Esta seleção preserva apenas fontes textuais próprias revisadas, testes e fixtures sintéticas identificadas. Exclui executáveis, imagens, dados privados, capturas, provas locais, backups e fornecedores com aprovação pública pendente. Não equivale ao pacote executável completo; executar apenas em ambiente de desenvolvimento auditado. Nenhuma nova suíte foi executada nesta triagem.
+
+## R2 — área declarada sem sobrecontagem
+As referências retangulares de cômodos agora têm relatório de áreas por nível:
+soma individual, união das áreas e área contada a mais pela sobreposição. O cálculo
+usa varredura dos limites X e união dos intervalos Y (aritmética racional a partir
+das coordenadas normalizadas); o painel e relatório visual mostram o resultado.
+Níveis diferentes são contabilizados separadamente, não como projeção única.
+Sem cômodos declarados o total é zero; não se inferem paredes/cômodos nem se calcula
+área útil, construída, legal ou quantitativo executivo. O modelo paramétrico e a
+regeneração de ZIP/SVG/OBJ existentes permanecem inalterados.
+
+Teste: `python -m unittest discover -s . -q`; smoke Qt offscreen:
+`python smoke_room_area_r2.py`.
